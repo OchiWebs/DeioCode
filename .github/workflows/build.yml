@@ -1,0 +1,30 @@
+name: Build APK
+on: [push, workflow_dispatch]
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak proyek
+        run: unzip -o codeeditor.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+      - name: Tes dan kompilasi Rust
+        run: |
+          cd codeeditor
+          cargo test --manifest-path rust/Cargo.toml
+          bash build-rust.sh
+      - name: Buat APK
+        run: |
+          cd codeeditor
+          gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodeEditor-APK
+          path: codeeditor/app/build/outputs/apk/debug/app-debug.apk
